@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@modracx/marquee-js — ES module demo</title>
+    <style>
+      :root { --bg:#12141a; --panel:#1b1e27; --line:#2c3040; --text:#e8eaf0;
+              --muted:#949bb0; --accent:#00a8ff; }
+      * { box-sizing: border-box; }
+      body { margin:0; padding:32px 24px 60px; background:var(--bg); color:var(--text);
+             font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+      .wrap { max-width:900px; margin:0 auto; }
+      h1 { font-size:22px; margin:0 0 4px; }
+      h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em;
+           color:var(--muted); margin:34px 0 10px; font-weight:600; }
+      .sub { color:var(--muted); margin:0 0 8px; }
+      code { color:var(--accent); }
+      .stage { background:var(--panel); border:1px solid var(--line);
+               border-radius:10px; padding:16px 0; }
+      .stage.tall { height:170px; padding:0; }
+      .chip { display:flex; align-items:center; gap:10px; padding:10px 18px;
+              border:1px solid var(--line); border-radius:999px;
+              white-space:nowrap; background:#232734; font-weight:600; }
+      .card { width:200px; padding:14px; border:1px solid var(--line);
+              border-radius:10px; background:#232734; }
+      .card b { display:block; margin-bottom:4px; }
+      .card span { color:var(--muted); font-size:13px; }
+      .controls { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+      button { background:#232734; color:var(--text); border:1px solid var(--line);
+               border-radius:7px; padding:7px 13px; font:inherit; font-size:13px;
+               cursor:pointer; }
+      button:hover { border-color:var(--accent); }
+      .readout { margin-top:10px; color:var(--muted);
+                 font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>@modracx/marquee-js</h1>
+      <p class="sub">
+        ES module demo — imports straight from <code>../src/index.js</code>,
+        no build step. Serve this over HTTP, not <code>file://</code>.
+      </p>
+
+      <h2>Horizontal, pause on hover, edge fades</h2>
+      <div class="stage"><div id="row">
+        <div class="chip">Seamless</div>
+        <div class="chip">Zero dependencies</div>
+        <div class="chip">Reduced-motion aware</div>
+        <div class="chip">Drag to scroll</div>
+        <div class="chip">Four directions</div>
+      </div></div>
+
+      <h2>Vertical, drag enabled</h2>
+      <div class="stage tall"><div id="col" style="height:170px;padding:10px">
+        <div class="card"><b>createMarquee</b><span>The engine on its own.</span></div>
+        <div class="card"><b>attachControls</b><span>Hover, focus and drag.</span></div>
+        <div class="card"><b>applyEdgeFade</b><span>CSS mask, any background.</span></div>
+      </div></div>
+
+      <h2>Accessible by default — button + keyboard</h2>
+      <div class="stage"><div id="a11y" style="position:relative">
+        <div class="chip">Tab here</div>
+        <div class="chip">Space toggles</div>
+        <div class="chip">Arrows nudge</div>
+        <div class="chip">Real button, bottom right</div>
+      </div></div>
+
+      <h2>Declarative — autoInit(), no per-element call</h2>
+      <div class="stage"><div
+        data-marquee
+        data-marquee-speed="35"
+        data-marquee-direction="right"
+        data-marquee-fade-edges
+      >
+        <div class="chip">data-marquee</div>
+        <div class="chip">speed 35</div>
+        <div class="chip">direction right</div>
+      </div></div>
+
+      <h2>Controller API</h2>
+      <div class="controls">
+        <button id="toggle">start / stop</button>
+        <button id="rev">reverse</button>
+        <button id="add">add item</button>
+        <button id="destroy">destroy</button>
+      </div>
+      <div class="readout" id="out">—</div>
+    </div>
+
+    <script type="module">
+      import Marquee, { createMarquee, attachControls } from "../src/index.js";
+
+      const row = Marquee.create(document.getElementById("row"), {
+        speed: 55,
+        gap: 28,
+        fadeEdges: true,
+      });
+
+      // The granular API: engine first, then opt into the layers you want.
+      const col = createMarquee(document.getElementById("col"), {
+        direction: "up",
+        speed: 35,
+        gap: 10,
+      });
+      attachControls(col, { draggable: true, pauseOnHover: false });
+
+      Marquee.create(document.getElementById("a11y"), {
+        speed: 45,
+        gap: 24,
+        showPauseButton: true,
+        keyboard: true,
+        pauseOnHover: false,
+      });
+
+      // The package does not auto-run on import — call it yourself.
+      Marquee.autoInit();
+
+      let n = 0;
+      document.getElementById("toggle").onclick = () => row.toggle();
+      document.getElementById("rev").onclick = () =>
+        row.setDirection(row.settings.direction === "left" ? "right" : "left");
+      document.getElementById("add").onclick = () => {
+        const el = document.createElement("div");
+        el.className = "chip";
+        el.textContent = "Added " + ++n;
+        row.addItem(el);
+      };
+      document.getElementById("destroy").onclick = () => row.destroy();
+
+      const out = document.getElementById("out");
+      setInterval(() => {
+        const m = Marquee.get(document.getElementById("row"));
+        out.textContent = m
+          ? `paused: ${m.paused} by [${m.pausedBy.join(", ")}] · ` +
+            `${m.settings.direction} @ ${m.settings.speed} px/s · ` +
+            `offset ${m.offset.toFixed(1)} / ${m.setSize.toFixed(1)} px`
+          : "destroyed — reload to rebuild";
+      }, 100);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "name": "@modracx/marquee-js",
+  "version": "1.0.0",
+  "description": "Lightweight seamless marquee / ticker for web pages — any direction, drag to scroll, pause on hover, edge fades, and reduced-motion aware. Zero dependencies.",
+  "type": "module",
+  "sideEffects": [
+    "./src/jquery.js"
+  ],
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./jquery": {
+      "types": "./src/jquery.d.ts",
+      "default": "./src/jquery.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "marquee",
+    "ticker",
+    "scroller",
+    "news-ticker",
+    "logo-wall",
+    "infinite-scroll",
+    "seamless-loop",
+    "carousel",
+    "autoscroll",
+    "drag-to-scroll",
+    "vertical-marquee",
+    "reduced-motion",
+    "accessibility",
+    "jquery-plugin",
+    "browser",
+    "zero-dependency"
+  ],
+  "author": "Kenneth D'silva (Modracx)",
+  "license": "MIT",
+  "homepage": "https://github.com/Modracx/marquee-js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Modracx/marquee-js.git",
+    "directory": "marquee-js"
+  },
+  "bugs": {
+    "url": "https://github.com/Modracx/marquee-js/issues"
+  },
+  "peerDependencies": {
+    "jquery": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "jquery": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

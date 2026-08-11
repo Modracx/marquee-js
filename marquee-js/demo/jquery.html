@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@modracx/marquee-js/jquery — ES module demo</title>
+    <style>
+      :root { --bg:#12141a; --panel:#1b1e27; --line:#2c3040; --text:#e8eaf0;
+              --muted:#949bb0; --accent:#00a8ff; }
+      * { box-sizing: border-box; }
+      body { margin:0; padding:32px 24px 60px; background:var(--bg); color:var(--text);
+             font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+      .wrap { max-width:900px; margin:0 auto; }
+      h1 { font-size:22px; margin:0 0 4px; }
+      h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em;
+           color:var(--muted); margin:34px 0 10px; font-weight:600; }
+      .sub { color:var(--muted); margin:0 0 8px; }
+      code { color:var(--accent); }
+      .stage { background:var(--panel); border:1px solid var(--line);
+               border-radius:10px; padding:16px 0; }
+      .chip { display:flex; align-items:center; padding:10px 18px;
+              border:1px solid var(--line); border-radius:999px;
+              white-space:nowrap; background:#232734; font-weight:600; }
+      .controls { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+      button { background:#232734; color:var(--text); border:1px solid var(--line);
+               border-radius:7px; padding:7px 13px; font:inherit; font-size:13px;
+               cursor:pointer; }
+      button:hover { border-color:var(--accent); }
+      .readout { margin-top:10px; color:var(--muted);
+                 font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>@modracx/marquee-js/jquery</h1>
+      <p class="sub">
+        The plugin entry point registers <code>$.fn.Marquee</code> against a
+        global jQuery on import. Serve over HTTP, not <code>file://</code>.
+      </p>
+
+      <h2>One selector, two marquees</h2>
+      <div class="stage"><div class="strip">
+        <div class="chip">Row A · one</div>
+        <div class="chip">Row A · two</div>
+        <div class="chip">Row A · three</div>
+        <div class="chip">Row A · four</div>
+        <div class="chip">Row A · five</div>
+      </div></div>
+      <div class="stage" style="margin-top:10px"><div class="strip">
+        <div class="chip">Row B · one</div>
+        <div class="chip">Row B · two</div>
+        <div class="chip">Row B · three</div>
+        <div class="chip">Row B · four</div>
+        <div class="chip">Row B · five</div>
+      </div></div>
+
+      <div class="controls">
+        <button id="toggle">start / stop both</button>
+        <button id="faster">faster</button>
+        <button id="rev">reverse</button>
+        <button id="destroy">destroy both</button>
+      </div>
+      <div class="readout" id="out">—</div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script type="module">
+      // Importing for side effects registers $.fn.Marquee on the global jQuery.
+      // With a bundled jQuery instead, use:
+      //   import registerMarqueePlugin from "../src/jquery.js";
+      //   registerMarqueePlugin($);
+      import "../src/jquery.js";
+
+      $(".strip").Marquee("create", { speed: 50, gap: 28, fadeEdges: true });
+
+      $("#toggle").on("click", () => $(".strip").Marquee("toggle"));
+      $("#faster").on("click", () => {
+        $(".strip").each(function () {
+          const m = $(this).Marquee("get");
+          m.setSpeed(m.settings.speed * 1.4);
+        });
+      });
+      $("#rev").on("click", () => {
+        $(".strip").each(function () {
+          const m = $(this).Marquee("get");
+          $(this).Marquee(
+            "setDirection",
+            m.settings.direction === "left" ? "right" : "left"
+          );
+        });
+      });
+      $("#destroy").on("click", () => $(".strip").Marquee("destroy"));
+
+      setInterval(() => {
+        const m = $(".strip").Marquee("get");
+        $("#out").text(
+          m
+            ? "first row — paused: " + m.paused +
+              " [" + m.pausedBy.join(", ") + "] · " +
+              m.settings.direction + " @ " + m.settings.speed.toFixed(0) + " px/s · " +
+              "offset " + m.offset.toFixed(1) + " / " + m.setSize.toFixed(1) + " px"
+            : "destroyed — reload to rebuild"
+        );
+      }, 100);
+    </script>
+  </body>
+</html>
