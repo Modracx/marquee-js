@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>marquee-js — vanilla test runner</title>
+    <style>
+      :root {
+        --bg: #12141a;
+        --panel: #1b1e27;
+        --line: #2c3040;
+        --text: #e8eaf0;
+        --muted: #949bb0;
+        --accent: #00a8ff;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 24px 80px;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em;
+           color: var(--muted); margin: 40px 0 12px; font-weight: 600; }
+      .sub { color: var(--muted); margin: 0 0 8px; }
+      .wrap { max-width: 980px; margin: 0 auto; }
+
+      .stage {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px 0;
+      }
+      .stage.tall { height: 190px; padding: 0; }
+
+      .chip {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 18px; border: 1px solid var(--line);
+        border-radius: 999px; white-space: nowrap; background: #232734;
+      }
+      .chip b { font-weight: 600; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+      .news { white-space: nowrap; font-size: 15px; }
+      .news a { color: var(--accent); }
+      .news .tag {
+        background: var(--accent); color: #06121c; font-weight: 700;
+        font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-right: 8px;
+        text-transform: uppercase; letter-spacing: .05em;
+      }
+
+      .card {
+        width: 210px; padding: 16px; border: 1px solid var(--line);
+        border-radius: 10px; background: #232734;
+      }
+      .card b { display: block; margin-bottom: 4px; }
+      .card span { color: var(--muted); font-size: 13px; }
+
+      .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      button, select {
+        background: #232734; color: var(--text); border: 1px solid var(--line);
+        border-radius: 7px; padding: 7px 13px; font: inherit; font-size: 13px;
+        cursor: pointer;
+      }
+      button:hover, select:hover { border-color: var(--accent); }
+      .readout {
+        margin-top: 10px; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: var(--muted);
+      }
+      .note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>marquee-js — vanilla build</h1>
+      <p class="sub">Standalone <code>window.Marquee</code>. No dependencies.</p>
+
+      <h2>1 · Logo wall — pause on hover</h2>
+      <div class="stage"><div id="logos">
+        <div class="chip"><span class="dot"></span><b>Acme</b></div>
+        <div class="chip"><span class="dot"></span><b>Globex</b></div>
+        <div class="chip"><span class="dot"></span><b>Initech</b></div>
+        <div class="chip"><span class="dot"></span><b>Umbrella</b></div>
+        <div class="chip"><span class="dot"></span><b>Soylent</b></div>
+        <div class="chip"><span class="dot"></span><b>Hooli</b></div>
+      </div></div>
+      <p class="note">Hover to pause. Tab into it with the keyboard — it pauses on focus too.</p>
+
+      <h2>2 · News ticker — right to left, edge fades</h2>
+      <div class="stage"><div id="ticker">
+        <div class="news"><span class="tag">Live</span>Markets open higher across Asia</div>
+        <div class="news"><span class="tag">Tech</span>Browsers ship native CSS masking everywhere</div>
+        <div class="news"><span class="tag">Sport</span>Late equaliser forces a replay</div>
+        <div class="news"><span class="tag">Weather</span>Coastal winds easing by the weekend</div>
+      </div></div>
+
+      <h2>3 · Reverse direction + draggable</h2>
+      <div class="stage"><div id="draggy">
+        <div class="chip"><b>Drag me</b></div>
+        <div class="chip"><b>← or →</b></div>
+        <div class="chip"><b>Touch works</b></div>
+        <div class="chip"><b>Pen works</b></div>
+        <div class="chip"><b>Release to resume</b></div>
+        <div class="chip"><b>Pointer events</b></div>
+      </div></div>
+
+      <h2>4 · Vertical</h2>
+      <div class="stage tall"><div id="vertical" style="height:190px;padding:12px">
+        <div class="card"><b>Seamless</b><span>Clones tile the viewport plus one set.</span></div>
+        <div class="card"><b>Frame-rate free</b><span>Speed is px/second, not px/frame.</span></div>
+        <div class="card"><b>Accessible</b><span>Clones are aria-hidden and inert.</span></div>
+        <div class="card"><b>Reversible</b><span>Four directions, switchable live.</span></div>
+      </div></div>
+
+      <h2>5 · hoverSpeed — slow down instead of stopping</h2>
+      <div class="stage"><div id="slowdown">
+        <div class="chip"><b>Hover me</b></div>
+        <div class="chip"><b>I slow to 8 px/s</b></div>
+        <div class="chip"><b>I don't stop</b></div>
+        <div class="chip"><b>pauseOnHover: false</b></div>
+        <div class="chip"><b>hoverSpeed: 8</b></div>
+      </div></div>
+      <p class="note">
+        <code>hoverSpeed</code> needs <code>pauseOnHover: false</code> — a marquee
+        can't both stop and slow down. Passing only <code>hoverSpeed</code> to
+        <code>create()</code> turns <code>pauseOnHover</code> off for you.
+      </p>
+
+      <h2>6 · Built-in pause button + keyboard</h2>
+      <div class="stage" style="position:relative"><div id="a11y" style="position:relative">
+        <div class="chip"><b>WCAG 2.2.2</b></div>
+        <div class="chip"><b>Real &lt;button&gt;</b></div>
+        <div class="chip"><b>aria-pressed</b></div>
+        <div class="chip"><b>Tab to focus</b></div>
+        <div class="chip"><b>Space toggles</b></div>
+        <div class="chip"><b>Arrows nudge</b></div>
+      </div></div>
+      <p class="note">
+        Tab to the marquee, then press <kbd>space</kbd> to toggle or
+        <kbd>←</kbd>/<kbd>→</kbd> to nudge. The button is a focusable control,
+        not a div.
+      </p>
+
+      <h2>7 · Auto-init from data attributes — no JS call</h2>
+      <div class="stage"><div
+        data-marquee
+        data-marquee-speed="35"
+        data-marquee-gap="24"
+        data-marquee-direction="right"
+        data-marquee-fade-edges
+      >
+        <div class="chip"><b>data-marquee</b></div>
+        <div class="chip"><b>data-marquee-speed="35"</b></div>
+        <div class="chip"><b>data-marquee-direction="right"</b></div>
+        <div class="chip"><b>data-marquee-fade-edges</b></div>
+      </div></div>
+      <p class="note">
+        Nothing in the page script touches this one. Also accepts JSON:
+        <code>data-marquee='{"speed":80}'</code>.
+      </p>
+
+      <h2>8 · RTL</h2>
+      <div class="stage"><div id="rtl" dir="rtl">
+        <div class="chip"><b>مرحبا</b></div>
+        <div class="chip"><b>שלום</b></div>
+        <div class="chip"><b>RTL one</b></div>
+        <div class="chip"><b>RTL two</b></div>
+        <div class="chip"><b>RTL three</b></div>
+      </div></div>
+      <p class="note">
+        Direction names stay visual: <code>"left"</code> scrolls visually left in
+        both LTR and RTL.
+      </p>
+
+      <h2>9 · Live API</h2>
+      <div class="controls">
+        <button data-act="toggle">start / stop</button>
+        <button data-act="faster">faster</button>
+        <button data-act="slower">slower</button>
+        <select data-act="direction">
+          <option value="left">left</option>
+          <option value="right">right</option>
+          <option value="up">up</option>
+          <option value="down">down</option>
+        </select>
+        <button data-act="add">add item</button>
+        <button data-act="destroy">destroy</button>
+        <button data-act="rebuild">rebuild</button>
+      </div>
+      <div class="readout" id="readout">—</div>
+      <div class="stage tall"><div id="playground" style="height:190px;padding:12px">
+        <div class="card"><b>Item 1</b><span>Use the buttons above.</span></div>
+        <div class="card"><b>Item 2</b><span>destroy() restores the original DOM.</span></div>
+        <div class="card"><b>Item 3</b><span>update() re-measures after changes.</span></div>
+      </div></div>
+    </div>
+
+    <script src="marquee-vanilla.js"></script>
+    <script>
+      Marquee.create(document.getElementById("logos"), {
+        speed: 45,
+        gap: 24,
+        pauseOnHover: true,
+      });
+
+      Marquee.create(document.getElementById("ticker"), {
+        speed: 90,
+        gap: 64,
+        fadeEdges: true,
+        fadeSize: 60,
+      });
+
+      Marquee.create(document.getElementById("draggy"), {
+        direction: "right",
+        speed: 55,
+        gap: 24,
+        draggable: true,
+        pauseOnHover: false,
+      });
+
+      Marquee.create(document.getElementById("vertical"), {
+        direction: "up",
+        speed: 40,
+        gap: 12,
+      });
+
+      // pauseOnHover is switched off automatically because only hoverSpeed
+      // was passed.
+      Marquee.create(document.getElementById("slowdown"), {
+        speed: 60,
+        gap: 24,
+        hoverSpeed: 8,
+      });
+
+      Marquee.create(document.getElementById("a11y"), {
+        speed: 50,
+        gap: 24,
+        showPauseButton: true,
+        keyboard: true,
+        pauseOnHover: false,
+      });
+
+      Marquee.create(document.getElementById("rtl"), {
+        speed: 45,
+        gap: 24,
+      });
+
+      // Section 7 needs no call at all — the standalone build runs
+      // Marquee.autoInit(document) on DOMContentLoaded.
+
+      /* ---- section 9: live API ---- */
+      const stage = document.getElementById("playground");
+      const readout = document.getElementById("readout");
+      let added = 3;
+
+      function build() {
+        return Marquee.create(stage, {
+          direction: "left",
+          speed: 60,
+          gap: 12,
+          draggable: true,
+          fadeEdges: true,
+        });
+      }
+      build();
+
+      document.querySelector(".controls").addEventListener("click", (e) => {
+        const act = e.target.dataset.act;
+        const m = Marquee.get(stage);
+        if (!act) return;
+        if (act === "rebuild") return void build();
+        if (act === "destroy") return void (m && m.destroy());
+        if (!m) return;
+        if (act === "toggle") m.toggle();
+        if (act === "faster") m.setSpeed(m.settings.speed * 1.5);
+        if (act === "slower") m.setSpeed(m.settings.speed / 1.5);
+        if (act === "add") {
+          const el = document.createElement("div");
+          el.className = "card";
+          el.innerHTML = "<b>Item " + ++added + "</b><span>Added at runtime.</span>";
+          m.addItem(el);
+        }
+      });
+
+      document
+        .querySelector('[data-act="direction"]')
+        .addEventListener("change", (e) => {
+          const m = Marquee.get(stage);
+          if (m) m.setDirection(e.target.value);
+        });
+
+      setInterval(() => {
+        const m = Marquee.get(stage);
+        readout.textContent = m
+          ? `paused: ${m.paused}  by: [${m.pausedBy.join(", ")}]  ` +
+            `speed: ${m.settings.speed.toFixed(1)} px/s  ` +
+            `dir: ${m.settings.direction}  ` +
+            `offset: ${m.offset.toFixed(1)} / setSize: ${m.setSize.toFixed(1)} px`
+          : "destroyed — press rebuild";
+      }, 100);
+    </script>
+  </body>
+</html>
